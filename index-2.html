@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/libs/swiper-css.css">
+    <title>Калькулятор тонировки</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #222;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        /* ─── ROOT ─────────────────────────────────────────────── */
+        .window-calc-page {
+            max-width: 1270px;
+            padding: 0 15px;
+            margin: 0 auto;
+        }
+
+        .window-calc-page__title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .window-calc-page__subtitle {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 28px;
+        }
+
+        /* ─── CATEGORY TABS ─────────────────────────────────────── */
+        .wcp-slider {
+            position: relative;
+        }
+
+        .wcp-slider .swiper {
+            overflow: hidden;
+        }
+
+        .wcp-slider .swiper-wrapper {
+            display: flex;
+        }
+
+        .wcp-slider .swiper-slide {
+            height: auto;
+        }
+
+        .wcp-slider__nav {
+            position: absolute;
+            top: calc(50% - 24px);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #d7dfec;
+            background: rgba(255, 255, 255, .96);
+            color: #2196f3;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 3;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, .1);
+            transition: transform .24s ease, opacity .24s ease, background-color .24s ease;
+        }
+
+        .wcp-slider__nav:hover {
+            transform: translateY(-50%) scale(1.05);
+            background: #fff;
+        }
+
+        .wcp-slider__nav.swiper-button-disabled {
+            opacity: .0;
+            cursor: default;
+            pointer-events: none;
+        }
+
+        .wcp-slider__nav--prev {
+            left: 0;
+        }
+
+        .wcp-slider__nav--next {
+            right: 0;
+        }
+
+        .wcp-slider__nav::before {
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        .wcp-slider__nav--prev::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            position: absolute;
+            left: calc(50% - 4px);
+            top: calc(50% - 4px);
+            transform: rotate(225deg);
+            border: 1px solid #000;
+            border-bottom: none;
+            border-left: none;
+        }
+
+        .wcp-slider__nav--next::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            position: absolute;
+            left: calc(50% - 4px);
+            top: calc(50% - 4px);
+            transform: rotate(45deg);
+            border: 1px solid #000;
+            border-bottom: none;
+            border-left: none;
+        }
+
+        .wcp-categories {
+            margin-bottom: 28px;
+            padding: 4px 0;
+        }
+
+        .wcp-categories .swiper-wrapper {}
+
+        .wcp-categories .swiper-slide {
+            width: auto;
+            display: flex;
+        }
+
+        .wcp-category {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 24px;
+            border-radius: 10px;
+            border: 1.5px solid #e0e4ea;
+            background: #fff;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: #555;
+            transition: all .18s;
+            flex: 1;
+            width: 100%;
+            white-space: nowrap;
+        }
+
+        .wcp-category--active {
+            background: #2196f3;
+            border-color: #2196f3;
+            color: #fff;
+        }
+
+        .wcp-category__icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .wcp-category__icon svg path {
+            stroke: #0096D9;
+        }
+
+
+
+        .wcp-category--active .wcp-category__icon svg path {
+            stroke: #fff;
+        }
+
+        /* ─── CARD ──────────────────────────────────────────────── */
+        .wcp-card {
+            background: #fff;
+            border-radius: 14px;
+            border: 1.5px solid #e5e9f0;
+            padding: 28px 32px;
+            min-height: 460px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+
+
+        /* ─── STEP TABS ─────────────────────────────────────────── */
+        .wcp-steps {
+            padding: 4px 0;
+            margin: 0;
+            margin-bottom: 20px;
+        }
+
+        .wcp-slider--steps {
+            max-width: 100%;
+        }
+
+        .wcp-steps .swiper-wrapper {}
+
+        .wcp-steps .swiper-slide {
+            width: auto;
+            display: flex;
+        }
+
+        .wcp-step {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #aaa;
+            background: rgba(248, 248, 248, 1);
+            border: 1px solid rgba(56, 56, 56, 0.1);
+            cursor: default;
+            transition: transform .35s cubic-bezier(.22, 1, .36, 1), background-color .28s ease, color .28s ease, box-shadow .35s ease, border-color .28s ease;
+            white-space: nowrap;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .wcp-step--done {
+            color: #2196f3;
+            border: 1px solid rgba(56, 56, 56, 0.1);
+            background-color: rgba(248, 248, 248, 1);
+            transform: translateY(-1px);
+        }
+
+        .wcp-step--done .wcp-step__num {
+            background-color: transparent;
+            position: relative;
+            color: #fff;
+            width: 16px;
+            height: 16px;
+        }
+
+        .wcp-step--done .wcp-step__num::after {
+            content: url(assets/imgs/ok.png);
+            font-size: 11px;
+        }
+
+        .wcp-step--active {
+            background: #2196f3;
+            color: #fff;
+        }
+
+        .wcp-step--active .wcp-step__num {
+            background: rgba(255, 255, 255, .3);
+            color: #fff;
+        }
+
+        .wcp-step__num {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            transition: transform .35s cubic-bezier(.22, 1, .36, 1), background-color .28s ease;
+        }
+
+        .wcp-step--done .wcp-step__num span {
+            display: none;
+        }
+
+        /* ─── STEP CONTENT AREA ─────────────────────────────────── */
+        .wcp-body {
+            display: flex;
+            gap: 32px;
+            flex: 1;
+            transform-origin: center top;
+        }
+
+        .wcp-body__left {
+            flex: 1;
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            max-width: 590px;
+            padding-bottom: 90px;
+        }
+
+        .wcp-body__right {
+            max-width: 590px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            overflow: hidden;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: calc(50% - 30px);
+        }
+
+        .wcp-img-placeholder img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transform-origin: center center;
+        }
+
+        /* placeholder image */
+        .wcp-img-placeholder {
+            width: 100%;
+            height: 100%;
+            min-height: 240px;
+        }
+
+        .wcp-img-placeholder__shape {
+            width: 120px;
+            height: 160px;
+            background: #bbb;
+            border-radius: 4px;
+        }
+
+        /* ─── STEP 1: SIZE ──────────────────────────────────────── */
+        .wcp-section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .wcp-size-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .wcp-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            flex: 1;
+        }
+
+        .wcp-field label {
+            font-size: 12px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .wcp-field__input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .wcp-field input {
+            width: 100%;
+            padding: 10px 40px 10px 14px;
+            border: 1.5px solid #dde1ea;
+            border-radius: 8px;
+            font-size: 15px;
+            color: #222;
+            outline: none;
+            -moz-appearance: textfield;
+            transition: border-color .15s;
+        }
+
+        .wcp-field input::-webkit-outer-spin-button,
+        .wcp-field input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .wcp-field input:focus {
+            border-color: #2196f3;
+        }
+
+        .wcp-field--invalid input {
+            border-color: #e53935 !important;
+            background: #fff5f5;
+        }
+
+        .wcp-field__error {
+            min-height: 16px;
+            font-size: 12px;
+            color: #e53935;
+            opacity: 0;
+            transform: translateY(-2px);
+            transition: opacity .2s ease, transform .2s ease;
+        }
+
+        .wcp-field--invalid .wcp-field__error {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .wcp-field__unit {
+            position: absolute;
+            right: 12px;
+            font-size: 12px;
+            color: #bbb;
+            pointer-events: none;
+        }
+
+        .wcp-size-sep {
+            font-size: 18px;
+            color: #bbb;
+            margin-top: 20px;
+        }
+
+        /* Количество */
+        .wcp-qty {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .wcp-qty label {
+            font-size: 12px;
+            color: #888;
+            font-weight: 500;
+        }
+
+        .wcp-qty__control {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            border: 1.5px solid #dde1ea;
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .wcp-qty__btn {
+            width: 44px;
+            height: 42px;
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background .12s;
+        }
+
+        .wcp-qty__btn:hover {
+            background: #f0f4ff;
+        }
+
+        .wcp-qty__val {
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            font-size: 15px;
+            border-left: 1.5px solid #dde1ea;
+            border-right: 1.5px solid #dde1ea;
+            padding: 10px 0;
+            color: #222;
+        }
+
+        /* hint */
+        .wcp-hint {
+            background: #f5f7fa;
+            border-radius: 8px;
+            padding: 14px 16px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .wcp-hint__head {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .wcp-hint__icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2196f3;
+            color: #fff;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* ─── STEP 2 & 3: OPTION LIST ───────────────────────────── */
+        .wcp-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .wcp-option {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border: 1.5px solid #dde1ea;
+            cursor: pointer;
+            transition: transform .3s cubic-bezier(.22, 1, .36, 1), border-color .2s ease, background-color .2s ease, color .2s ease, box-shadow .3s ease;
+            background: #fff;
+        }
+
+        .wcp-option:hover {
+            border-color: #2196f3;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 24px rgba(15, 23, 42, .08);
+        }
+
+        .wcp-option--selected {
+            background: #2196f3;
+            border-color: #2196f3;
+            color: #fff;
+            transform: translateY(-3px) scale(1.01);
+            box-shadow: 0 18px 30px rgba(33, 150, 243, .24);
+        }
+
+        .wcp-option__icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, .12);
+            flex-shrink: 0;
+        }
+
+        .wcp-option--selected .wcp-option__icon {
+            background: rgba(255, 255, 255, .3);
+        }
+
+        .wcp-option__info {
+            flex: 1;
+        }
+
+        .wcp-option__name {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .wcp-option__price {
+            font-size: 12px;
+            color: rgba(0, 0, 0, .4);
+            margin-top: 2px;
+        }
+
+        .wcp-option--selected .wcp-option__price {
+            color: rgba(255, 255, 255, .7);
+        }
+
+        /* ─── STEP 4: RESULT ────────────────────────────────────── */
+        .wcp-result-table {
+            border: 1.5px solid #e5e9f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .wcp-result-table__section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #f8f9fb;
+            font-weight: 700;
+            font-size: 14px;
+            border-bottom: 1.5px solid #e5e9f0;
+        }
+
+        .wcp-result-table__row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 16px;
+            border-bottom: 1px solid #f0f2f7;
+            color: #555;
+        }
+
+        .wcp-result-table__row:last-child {
+            border-bottom: none;
+        }
+
+        /* services */
+        .wcp-services {
+            border: 1.5px solid #e5e9f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .wcp-services__head {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: #f8f9fb;
+            font-weight: 700;
+            border-bottom: 1.5px solid #e5e9f0;
+        }
+
+        .wcp-service-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 16px;
+            border-bottom: 1px solid #f0f2f7;
+            color: #444;
+        }
+
+        .wcp-service-row:last-child {
+            border-bottom: none;
+        }
+
+        .wcp-service-row input[type="checkbox"] {
+            accent-color: #2196f3;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .wcp-service-row__label {
+            flex: 1;
+        }
+
+        .wcp-service-row__label small {
+            color: #aaa;
+            font-size: 11px;
+        }
+
+        .wcp-service-row__price {
+            font-size: 13px;
+            color: #888;
+        }
+
+        /* total */
+        .wcp-total {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 14px 0 16px;
+            border-top: 1.5px solid #e5e9f0;
+            margin-bottom: 16px;
+        }
+
+        .wcp-total__label {
+            font-size: 14px;
+            color: #888;
+        }
+
+        .wcp-total__old {
+            font-size: 14px;
+            color: #aaa;
+            text-decoration: line-through;
+            margin-top: 2px;
+        }
+
+        .wcp-total__price {
+            font-size: 28px;
+            font-weight: 800;
+            color: #1a1a1a;
+        }
+
+        .wcp-total__price span {
+            font-size: 20px;
+        }
+
+        .wcp-total__gift {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #2196f3;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        .wcp-total__gift-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* phone */
+        .wcp-phone-wrap {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .wcp-phone-wrap label {
+            position: absolute;
+            top: -9px;
+            left: 12px;
+            background: #fff;
+            padding: 0 4px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .wcp-phone-wrap input[type="tel"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid #dde1ea;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: border-color .15s;
+        }
+
+        .wcp-phone-wrap input[type="tel"]:focus {
+            border-color: #2196f3;
+        }
+
+        /* ─── FOOTER ────────────────────────────────────────────── */
+        .wcp-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 0;
+            margin-top: -60px;
+            max-width: 560px;
+            gap: 15px;
+            width: 50%;
+        }
+
+        .wcp-footer__note {
+            font-size: 12px;
+            color: #aaa;
+            line-height: 1.5;
+        }
+
+        .wcp-footer__note a {
+            color: #2196f3;
+            text-decoration: none;
+        }
+
+        .wcp-footer__actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .wcp-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: transform .28s cubic-bezier(.22, 1, .36, 1), background-color .2s ease, box-shadow .28s ease;
+            will-change: transform;
+        }
+
+        .wcp-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .wcp-btn:active {
+            transform: translateY(0) scale(.98);
+        }
+
+        .wcp-btn--primary {
+            background: #2196f3;
+            color: #fff;
+        }
+
+        .wcp-btn--primary:hover {
+            background: #1976d2;
+        }
+
+        .wcp-btn--secondary {
+            background: #f0f4ff;
+            color: #2196f3;
+        }
+
+        .wcp-btn--secondary:hover {
+            background: #e3f2fd;
+        }
+
+        .wcp-btn--full {
+            width: 100%;
+            justify-content: center;
+            padding: 15px;
+            font-size: 15px;
+            border-radius: 9px;
+            margin-bottom: 8px;
+        }
+
+        .wcp-btn__call-hint {
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        /* arrow icons via css */
+        .ico-arrow-right::after {
+            content: '→';
+        }
+
+        .ico-arrow-left::after {
+            content: '←';
+        }
+
+        /* step panel visibility */
+        .wcp-step-panel {
+            display: none;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .wcp-step-panel--active {
+            display: flex;
+            flex: 1;
+            opacity: 1;
+            pointer-events: auto;
+            align-items: stretch;
+        }
+
+        .wcp-step-panel--enter-forward {
+            animation: panelEnterForward .58s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .wcp-step-panel--enter-backward {
+            animation: panelEnterBackward .58s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .wcp-step-panel--leave-forward {
+            animation: panelLeaveForward .24s ease both;
+        }
+
+        .wcp-step-panel--leave-backward {
+            animation: panelLeaveBackward .24s ease both;
+        }
+
+        .wcp-step-panel--active .wcp-body__left>*,
+        .wcp-step-panel--active .wcp-body__right,
+        .wcp-step-panel--active .wcp-option,
+        .wcp-step-panel--active .wcp-service-row,
+        .wcp-step-panel--active .wcp-result-table,
+        .wcp-step-panel--active .wcp-services,
+        .wcp-step-panel--active .wcp-total,
+        .wcp-step-panel--active .wcp-phone-wrap,
+        .wcp-step-panel--active .wcp-btn--full,
+        .wcp-step-panel--active .wcp-btn__call-hint {
+            animation: panelItemIn .6s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .wcp-step-panel--active .wcp-body__left>*:nth-child(1) {
+            animation-delay: .04s;
+        }
+
+        .wcp-step-panel--active .wcp-body__left>*:nth-child(2) {
+            animation-delay: .1s;
+        }
+
+        .wcp-step-panel--active .wcp-body__left>*:nth-child(3) {
+            animation-delay: .16s;
+        }
+
+        .wcp-step-panel--active .wcp-body__left>*:nth-child(4) {
+            animation-delay: .22s;
+        }
+
+        .wcp-step-panel--active .wcp-body__left>*:nth-child(5) {
+            animation-delay: .28s;
+        }
+
+        .wcp-step-panel--active .wcp-option:nth-child(1) {
+            animation-delay: .08s;
+        }
+
+        .wcp-step-panel--active .wcp-option:nth-child(2) {
+            animation-delay: .14s;
+        }
+
+        .wcp-step-panel--active .wcp-option:nth-child(3) {
+            animation-delay: .2s;
+        }
+
+        .wcp-step-panel--active .wcp-option:nth-child(4) {
+            animation-delay: .26s;
+        }
+
+        .wcp-step-panel--active .wcp-service-row:nth-child(2) {
+            animation-delay: .1s;
+        }
+
+        .wcp-step-panel--active .wcp-service-row:nth-child(3) {
+            animation-delay: .16s;
+        }
+
+        .wcp-step-panel--active .wcp-service-row:nth-child(4) {
+            animation-delay: .22s;
+        }
+
+        .wcp-step-panel--active .wcp-body__right {
+            animation-delay: .12s;
+        }
+
+        .wcp-footer__actions .wcp-btn {
+            animation: footerBtnIn .42s cubic-bezier(.22, 1, .36, 1) both;
+        }
+
+        .wcp-footer__actions .wcp-btn:nth-child(2) {
+            animation-delay: .06s;
+        }
+
+        @keyframes panelEnterForward {
+            from {
+                opacity: 0;
+                transform: translateX(42px) scale(.985);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes panelEnterBackward {
+            from {
+                opacity: 0;
+                transform: translateX(-42px) scale(.985);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        @keyframes panelLeaveForward {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(-24px) scale(.985);
+            }
+        }
+
+        @keyframes panelLeaveBackward {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+
+            to {
+                opacity: 0;
+                transform: translateX(24px) scale(.985);
+            }
+        }
+
+        @keyframes panelItemIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes footerBtnIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        @media(max-width:920px) {
+            .wcp-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media(min-width:921px) {
+            .wcp-categories .swiper-slide {
+                width: calc((100% - 24px) / 3);
+            }
+
+
+        }
+
+        @media(max-width:720px) {
+            .wcp-card {
+                padding: 20px;
+            }
+
+            .wcp-body__right {
+                display: none;
+            }
+
+            .wcp-footer {
+                width: 100%;
+                padding-top: 12px;
+                border-top: 1px solid rgba(56, 56, 56, 0.1);
+            }
+
+            .wcp-body__left {
+                padding-bottom: 65px;
+            }
+
+            .window-calc-page {
+                padding: 0;
+            }
+
+            .wcp-footer__actions {
+                width: 100%;
+            }
+
+            .wcp-footer__actions .wcp-btn {
+                width: 100%;
+            }
+            .wcp-slider--steps {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="window-calc-page">
+
+        <h1 class="window-calc-page__title">Калькулятор</h1>
+        <p class="window-calc-page__subtitle">Пройдите быстрый опрос и узнайте цену</p>
+
+        <!-- CATEGORY TABS -->
+        <div class="wcp-slider wcp-slider--categories">
+            <button class="wcp-slider__nav wcp-slider__nav--prev wcp-categories-prev" type="button"
+                aria-label="Предыдущая категория"></button>
+            <div class="swiper wcp-categories" id="categorySlider">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                        <button class="wcp-category wcp-category--active" onclick="selectCategory(this)">
+                            <div class="wcp-category__icon">
+                                <svg width="32" height="32" viewBox="0 0 32 32" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M16 2.66663V5.33329" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path
+                                        d="M16 10.6666C14.7798 10.666 13.5964 11.0838 12.647 11.8502C11.6977 12.6167 11.0398 13.6855 10.7832 14.8783C10.5266 16.0712 10.6868 17.3159 11.237 18.405C11.7872 19.494 12.6942 20.3615 13.8066 20.8626"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M2.66663 16H5.33329" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path
+                                        d="M26.6666 19.3866C27.6834 19.9737 28.478 20.8798 28.9273 21.9645C29.3766 23.0491 29.4554 24.2518 29.1516 25.3858C28.8477 26.5198 28.1781 27.5219 27.2467 28.2366C26.3153 28.9514 25.174 29.3388 24 29.3388C22.8259 29.3388 21.6847 28.9514 20.7532 28.2366C19.8218 27.5219 19.1522 26.5198 18.8484 25.3858C18.5445 24.2518 18.6233 23.0491 19.0726 21.9645C19.5219 20.8798 20.3165 19.9737 21.3333 19.3866V5.33329C21.3333 4.62605 21.6142 3.94777 22.1143 3.44767C22.6144 2.94758 23.2927 2.66663 24 2.66663C24.7072 2.66663 25.3855 2.94758 25.8856 3.44767C26.3857 3.94777 26.6666 4.62605 26.6666 5.33329V19.3866Z"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M6.57336 6.57336L8.45336 8.45336" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                    <path d="M8.45336 23.5466L6.57336 25.4266" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
+
+                            </div>
+                            Защита от солнца и жары
+                        </button>
+                    </div>
+                    <div class="swiper-slide">
+                        <button class="wcp-category" onclick="selectCategory(this)">
+                            <div class="wcp-category__icon">
+                                <svg width="32" height="32" viewBox="0 0 32 32" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M14.3107 6.76803C17.4165 6.3979 20.5581 7.05445 23.2558 8.63743C25.9535 10.2204 28.059 12.6428 29.2507 15.5347C29.3618 15.8341 29.3618 16.1633 29.2507 16.4627C28.7607 17.6507 28.1131 18.7674 27.3253 19.7827"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path
+                                        d="M18.7787 18.8773C18.0243 19.6059 17.0138 20.0091 15.9651 20C14.9163 19.9909 13.913 19.5702 13.1714 18.8286C12.4298 18.087 12.0091 17.0837 12 16.0349C11.9909 14.9861 12.394 13.9757 13.1227 13.2213"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path
+                                        d="M23.3054 23.332C21.5367 24.3797 19.5633 25.0347 17.5192 25.2526C15.475 25.4704 13.408 25.246 11.4582 24.5946C9.50844 23.9431 7.72161 22.8799 6.21897 21.477C4.71633 20.0742 3.53303 18.3645 2.74936 16.464C2.63824 16.1647 2.63824 15.8354 2.74936 15.536C3.93153 12.6692 6.01159 10.263 8.67736 8.67871"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    <path d="M2.66669 2.66663L29.3334 29.3333" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" />
+                                </svg>
+
+                            </div>
+                            Конфиденциальность
+                        </button>
+                    </div>
+                    <div class="swiper-slide">
+                        <button class="wcp-category" onclick="selectCategory(this)">
+                            <div class="wcp-category__icon">
+                                <svg width="32" height="32" viewBox="0 0 32 32" fill="none"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M9.33331 4.66668C16 2.00002 18.6666 8.00002 13.3333 10C1.99998 13.3334 2.66664 20 6.66664 21.3334C13.3333 24 18.6666 8.00002 25.3333 12C32 16 26 30 20 28C13.3333 24.6667 20.6666 13.3333 28 25.3333"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+
+                            </div>
+                            Декор
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <button class="wcp-slider__nav wcp-slider__nav--next wcp-categories-next" type="button"
+                aria-label="Следующая категория"></button>
+        </div>
+
+        <!-- CARD -->
+        <div class="wcp-card">
+
+            <!-- STEP TABS -->
+            <div class="wcp-slider wcp-slider--steps">
+                <button class="wcp-slider__nav wcp-slider__nav--prev wcp-steps-prev" type="button"
+                    aria-label="Предыдущий шаг"></button>
+                <div class="swiper wcp-steps" id="stepTabs">
+                    <div class="swiper-wrapper">
+                        <div class="swiper-slide">
+                            <div class="wcp-step wcp-step--active" id="tab-1">
+                                <div class="wcp-step__num"><span>1</span></div>
+                                Размер
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="wcp-step" id="tab-2">
+                                <div class="wcp-step__num"><span>2</span></div>
+                                Объект
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="wcp-step" id="tab-3">
+                                <div class="wcp-step__num"><span>3</span></div>
+                                Тип пленки
+                            </div>
+                        </div>
+                        <div class="swiper-slide">
+                            <div class="wcp-step" id="tab-4">
+                                <div class="wcp-step__num"><span>4</span></div>
+                                Подсчет
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="wcp-slider__nav wcp-slider__nav--next wcp-steps-next" type="button"
+                    aria-label="Следующий шаг"></button>
+            </div>
+
+            <!-- ══ STEP 1: SIZE ══════════════════════════════════════ -->
+            <div class="wcp-body wcp-step-panel wcp-step-panel--active" id="panel-1">
+                <div class="wcp-body__left">
+                    <div class="wcp-section-title">Укажите размер объекта</div>
+
+                    <div class="wcp-size-row">
+                        <div class="wcp-field" id="widthField">
+                            <label>Ширина (мм)</label>
+                            <div class="wcp-field__input-wrap">
+                                <input type="text" id="width" inputmode="numeric" autocomplete="off" placeholder="100"
+                                    value="100">
+                                <span class="wcp-field__unit">мм</span>
+                            </div>
+                            <div class="wcp-field__error">Минимальный размер 100 мм</div>
+                        </div>
+                        <div class="wcp-size-sep">×</div>
+                        <div class="wcp-field" id="heightField">
+                            <label>Высота</label>
+                            <div class="wcp-field__input-wrap">
+                                <input type="text" id="height" inputmode="numeric" autocomplete="off" placeholder="100"
+                                    value="100">
+                                <span class="wcp-field__unit">мм</span>
+                            </div>
+                            <div class="wcp-field__error">Минимальный размер 100 мм</div>
+                        </div>
+                    </div>
+
+                    <div class="wcp-qty">
+                        <label>Количество</label>
+                        <div class="wcp-qty__control">
+                            <button class="wcp-qty__btn" onclick="changeQty(-1)">−</button>
+                            <div class="wcp-qty__val" id="qtyVal">0</div>
+                            <button class="wcp-qty__btn" onclick="changeQty(1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="wcp-hint">
+                        <div class="wcp-hint__head">
+                            <div class="wcp-hint__icon">i</div>
+                            Справка
+                        </div>
+                        При указании размера добавьте 2–3 см на монтаж с каждой стороны.
+                    </div>
+                </div>
+                <div class="wcp-body__right">
+                    <div class="wcp-img-placeholder">
+                        <img src="assets/imgs/1.png" alt="">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ STEP 2: OBJECT ════════════════════════════════════ -->
+            <div class="wcp-body wcp-step-panel" id="panel-2">
+                <div class="wcp-body__left">
+                    <div class="wcp-section-title">Выберите объект для тонировки</div>
+                    <div class="wcp-options" id="objectOptions">
+                        <div class="wcp-option wcp-option--selected" onclick="selectOption(this, 'object', 0)">
+                            <div class="wcp-option__icon">
+                                <img src="assets/imgs/2-1.png" alt="">
+                            </div>
+                            <div class="wcp-option__info">
+                                <div class="wcp-option__name">Квартира/дом</div>
+                                <div class="wcp-option__price">+ 0 ₽</div>
+                            </div>
+                        </div>
+                        <div class="wcp-option" onclick="selectOption(this, 'object', 0)">
+                            <div class="wcp-option__icon">
+                                <img src="assets/imgs/2-2.png" alt="">
+                            </div>
+                            <div class="wcp-option__info">
+                                <div class="wcp-option__name">Офис/перегородки</div>
+                                <div class="wcp-option__price">+ 0 ₽</div>
+                            </div>
+                        </div>
+                        <div class="wcp-option" onclick="selectOption(this, 'object', 0)">
+                            <div class="wcp-option__icon">
+                                <div class="wcp-option__icon">
+                                    <img src="assets/imgs/2-3.png" alt="">
+                                </div>
+                            </div>
+                            <div class="wcp-option__info">
+                                <div class="wcp-option__name">Витрина/фасад</div>
+                                <div class="wcp-option__price">+ 0 ₽</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="wcp-body__right">
+                    <div class="wcp-img-placeholder">
+                        <img src="assets/imgs/2.png" alt="">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ STEP 3: FILM TYPE ═════════════════════════════════ -->
+            <div class="wcp-body wcp-step-panel" id="panel-3">
+                <div class="wcp-body__left">
+                    <div class="wcp-section-title">Выберите тип пленки</div>
+                    <div class="wcp-options" id="filmOptions">
+                        <div class="wcp-option wcp-option--selected" onclick="selectOption(this, 'film', 0)">
+                            <div class="wcp-option__icon" style="border-radius:4px;">
+                                <img src="assets/imgs/3-1.png" alt="">
+                            </div>
+                            <div class="wcp-option__info">
+                                <div class="wcp-option__name">Атермальная</div>
+                                <div class="wcp-option__price">+ 0 ₽</div>
+                            </div>
+                        </div>
+                        <div class="wcp-option" onclick="selectOption(this, 'film', 0)">
+                            <div class="wcp-option__icon" style="border-radius:4px;">
+                                <img src="assets/imgs/3-2.png" alt="">
+                            </div>
+                            <div class="wcp-option__info">
+                                <div class="wcp-option__name">Зеркальная/односторонняя</div>
+                                <div class="wcp-option__price">+ 0 ₽</div>
+                            </div>
+                        </div>
+                        <div class="wcp-option" onclick="selectOption(this, 'film', 0)">
+                            <div class="wcp-option__icon" style="border-radius:4px;">
+                                <img src="assets/imgs/3-3.png" alt="">
+                            </div>
+                            <div class="wcp-option__info">
+                                <div class="wcp-option__name">Матовая/декор/блэкаут</div>
+                                <div class="wcp-option__price">+ 0 ₽</div>
+                            </div>
+                        </div>
+                        <div class="wcp-option" onclick="selectOption(this, 'film', 0)">
+                            <div class="wcp-option__icon" style="border-radius:4px;">
+                                <img src="assets/imgs/3-4.png" alt="">
+                            </div>
+                            <div class="wcp-option__info">
+                                <div class="wcp-option__name">Бронирующая/защитная</div>
+                                <div class="wcp-option__price">+ 0 ₽</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="wcp-body__right">
+                    <div class="wcp-img-placeholder">
+                        <img src="assets/imgs/3.png" alt="">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ STEP 4: RESULT ════════════════════════════════════ -->
+            <div class="wcp-body wcp-step-panel" id="panel-4">
+                <div class="wcp-body__left" style="min-width:0;">
+
+                    <!-- price table -->
+                    <div class="wcp-result-table">
+                        <div class="wcp-result-table__section-head">
+                            <span>Цена изделия</span>
+                            <span id="productPrice">3 000 ₽</span>
+                        </div>
+                        <div class="wcp-result-table__row">
+                            <span>Матовая/декор/блэкаут</span><span>700 ₽</span>
+                        </div>
+                        <div class="wcp-result-table__row">
+                            <span>Стандартные цвета</span><span>0 ₽</span>
+                        </div>
+                        <div class="wcp-result-table__row">
+                            <span>Одноцветное изображение</span><span>1 300 ₽</span>
+                        </div>
+                    </div>
+
+                    <!-- services -->
+                    <div class="wcp-services">
+                        <div class="wcp-services__head">
+                            <span>Доп. услуги</span><span id="servicesPrice">0 ₽</span>
+                        </div>
+                        <div class="wcp-service-row">
+                            <input type="checkbox" id="srv1" checked>
+                            <label class="wcp-service-row__label" for="srv1">
+                                Самовывоз <small>(сегодня)</small>
+                            </label>
+                            <span class="wcp-service-row__price">0 ₽</span>
+                        </div>
+                        <div class="wcp-service-row">
+                            <input type="checkbox" id="srv2">
+                            <label class="wcp-service-row__label" for="srv2">
+                                Доставка <small>(завтра)</small>
+                            </label>
+                            <span class="wcp-service-row__price">от 122 ₽</span>
+                        </div>
+                        <div class="wcp-service-row">
+                            <input type="checkbox" id="srv3">
+                            <label class="wcp-service-row__label" for="srv3">
+                                Монтаж <small>(завтра)</small>
+                            </label>
+                            <span class="wcp-service-row__price">от 290 ₽</span>
+                        </div>
+                    </div>
+
+                    <!-- total -->
+                    <div class="wcp-total">
+                        <div>
+                            <div class="wcp-total__label">Итоговая цена</div>
+                            <div class="wcp-total__old" id="totalOldPrice">8 000 ₽</div>
+                            <div class="wcp-total__price" id="totalPrice">3 000 <span>₽</span></div>
+                        </div>
+                        <div class="wcp-total__gift">
+                            <div class="wcp-total__gift-icon"><svg width="32" height="32" viewBox="0 0 32 32"
+                                    fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path
+                                        d="M26.6667 9.33333H24.3493C25.1032 8.66879 25.7016 7.8465 26.1021 6.9248C26.5026 6.00309 26.6953 5.00455 26.6667 4C26.6667 3.64638 26.5262 3.30724 26.2761 3.05719C26.0261 2.80714 25.687 2.66667 25.3333 2.66667C24.9797 2.66667 24.6406 2.80714 24.3905 3.05719C24.1405 3.30724 24 3.64638 24 4C24 7.496 20.8387 8.70667 18.4347 9.12133C19.322 7.54807 19.8561 5.80049 20 4C20 2.93913 19.5786 1.92172 18.8284 1.17157C18.0783 0.421427 17.0609 0 16 0C14.9391 0 13.9217 0.421427 13.1716 1.17157C12.4214 1.92172 12 2.93913 12 4C12.1439 5.80049 12.678 7.54807 13.5653 9.12133C11.1613 8.70667 8 7.496 8 4C8 3.64638 7.85952 3.30724 7.60948 3.05719C7.35943 2.80714 7.02029 2.66667 6.66667 2.66667C6.31305 2.66667 5.97391 2.80714 5.72386 3.05719C5.47381 3.30724 5.33333 3.64638 5.33333 4C5.30468 5.00455 5.49743 6.00309 5.89791 6.9248C6.2984 7.8465 6.8968 8.66879 7.65067 9.33333H5.33333C3.91885 9.33333 2.56229 9.89524 1.5621 10.8954C0.561903 11.8956 0 13.2522 0 14.6667L0 16C0 16.7072 0.280952 17.3855 0.781049 17.8856C1.28115 18.3857 1.95942 18.6667 2.66667 18.6667V25.3333C2.66878 27.1008 3.37184 28.7953 4.62163 30.045C5.87141 31.2948 7.56587 31.9979 9.33333 32H22.6667C24.4341 31.9979 26.1286 31.2948 27.3784 30.045C28.6282 28.7953 29.3312 27.1008 29.3333 25.3333V18.6667C30.0406 18.6667 30.7189 18.3857 31.219 17.8856C31.719 17.3855 32 16.7072 32 16V14.6667C32 13.2522 31.4381 11.8956 30.4379 10.8954C29.4377 9.89524 28.0812 9.33333 26.6667 9.33333ZM16 2.66667C16.3536 2.66667 16.6928 2.80714 16.9428 3.05719C17.1929 3.30724 17.3333 3.64638 17.3333 4C17.1724 5.4171 16.7183 6.78521 16 8.01733C15.2817 6.78521 14.8276 5.4171 14.6667 4C14.6667 3.64638 14.8071 3.30724 15.0572 3.05719C15.3072 2.80714 15.6464 2.66667 16 2.66667ZM2.66667 14.6667C2.66667 13.9594 2.94762 13.2811 3.44772 12.781C3.94781 12.281 4.62609 12 5.33333 12H14.6667V16H2.66667V14.6667ZM5.33333 25.3333V18.6667H14.6667V29.3333H9.33333C8.27247 29.3333 7.25505 28.9119 6.50491 28.1618C5.75476 27.4116 5.33333 26.3942 5.33333 25.3333ZM26.6667 25.3333C26.6667 26.3942 26.2452 27.4116 25.4951 28.1618C24.7449 28.9119 23.7275 29.3333 22.6667 29.3333H17.3333V18.6667H26.6667V25.3333ZM17.3333 16V12H26.6667C27.3739 12 28.0522 12.281 28.5523 12.781C29.0524 13.2811 29.3333 13.9594 29.3333 14.6667V16H17.3333Z"
+                                        fill="#0096D9" />
+                                </svg>
+                            </div>
+                            <div>Мытьё окон<br>в подарок</div>
+
+                        </div>
+                    </div>
+
+                    <!-- phone -->
+                    <div class="wcp-phone-wrap">
+                        <label>Телефон</label>
+                        <input type="tel" placeholder="+7 (___) ___-__-__">
+                    </div>
+
+                    <button class="wcp-btn wcp-btn--primary wcp-btn--full">Быстрый заказ</button>
+                    <div class="wcp-btn__call-hint">Позвонить через 1 минуту</div>
+                </div>
+                <div class="wcp-body__right">
+                    <div class="wcp-img-placeholder" style="flex-direction:column;gap:16px;">
+                        <img src="assets/imgs/4.png" alt="">
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="wcp-footer">
+                <div class="wcp-footer__note">
+                    Для точного расчета стоимости окна<br>
+                    <a href="#">пригласите специалиста по замеру</a>
+                </div>
+                <div class="wcp-footer__actions" id="footerActions">
+                    <!-- rendered by JS -->
+                </div>
+            </div>
+
+        </div><!-- /wcp-card -->
+    </div><!-- /window-calc-page -->
+    <script src="assets/libs/swiper-js.js"></script>
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+        let qty = 0;
+        const minSize = 100;
+        let stepAnimationLock = false;
+        let categorySwiper = null;
+        let stepsSwiper = null;
+        const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const pricing = {
+            product: 3000,
+            productOld: 8000,
+            services: {
+                srv1: 0,
+                srv2: 122,
+                srv3: 290
+            }
+        };
+
+        // ── INIT ──────────────────────────────────────────────────
+        renderFooter();
+        initSizeInputs();
+        initPricing();
+        initSwipers();
+        window.addEventListener('load', initSwipers);
+
+        // ── STEP NAVIGATION ───────────────────────────────────────
+        function goToStep(step) {
+            if (step < 1 || step > totalSteps || step === currentStep || stepAnimationLock) return;
+            if (currentStep === 1 && step > currentStep && !validateSizeStep()) return;
+
+            const previousStep = currentStep;
+            const previousPanel = document.getElementById('panel-' + previousStep);
+            const nextPanel = document.getElementById('panel-' + step);
+            const direction = step > previousStep ? 'forward' : 'backward';
+            const leaveClass = 'wcp-step-panel--leave-' + direction;
+            const enterClass = 'wcp-step-panel--enter-' + direction;
+            const leaveDuration = reducedMotionQuery.matches ? 0 : 210;
+            const enterDuration = reducedMotionQuery.matches ? 0 : 580;
+
+            stepAnimationLock = true;
+            previousPanel.classList.remove('wcp-step-panel--enter-forward', 'wcp-step-panel--enter-backward');
+            previousPanel.classList.add(leaveClass);
+
+            updateTabs(step);
+            currentStep = step;
+            renderFooter();
+
+            window.setTimeout(() => {
+                previousPanel.classList.remove('wcp-step-panel--active', leaveClass);
+                nextPanel.classList.add('wcp-step-panel--active', enterClass);
+
+                window.setTimeout(() => {
+                    nextPanel.classList.remove(enterClass);
+                    stepAnimationLock = false;
+                }, enterDuration);
+            }, leaveDuration);
+        }
+
+        function updateTabs(step) {
+            for (let i = 1; i <= totalSteps; i++) {
+                const tab = document.getElementById('tab-' + i);
+                tab.classList.remove('wcp-step--active', 'wcp-step--done');
+                const num = tab.querySelector('.wcp-step__num');
+                if (i < step) {
+                    tab.classList.add('wcp-step--done');
+                } else if (i === step) {
+                    tab.classList.add('wcp-step--active');
+                    num.innerHTML = '<span>' + i + '</span>';
+                } else {
+                    num.innerHTML = '<span>' + i + '</span>';
+                }
+            }
+
+            if (stepsSwiper) {
+                stepsSwiper.slideTo(Math.max(0, step - 1));
+            }
+        }
+
+        // ── FOOTER BUTTONS ────────────────────────────────────────
+        function renderFooter() {
+            const fa = document.getElementById('footerActions');
+            fa.innerHTML = '';
+
+            if (currentStep === 1) {
+                const btn = mkBtn('primary', 'Выбрать объект для тонировки <span class="ico-arrow-right"></span>', () => goToStep(2));
+                fa.appendChild(btn);
+            } else if (currentStep === 4) {
+                const back = mkBtn('secondary', '<span class="ico-arrow-left"></span> Назад', () => goToStep(currentStep - 1));
+                fa.appendChild(back);
+            } else {
+                const back = mkBtn('secondary', '<span class="ico-arrow-left"></span> Назад', () => goToStep(currentStep - 1));
+                const labels = ['', '', 'Выбрать тип пленки', 'Подсчет'];
+                const next = mkBtn('primary', labels[currentStep] + ' <span class="ico-arrow-right"></span>', () => goToStep(currentStep + 1));
+                fa.appendChild(back);
+                fa.appendChild(next);
+            }
+        }
+
+        function mkBtn(type, html, cb) {
+            const b = document.createElement('button');
+            b.className = 'wcp-btn wcp-btn--' + type;
+            b.type = 'button';
+            b.innerHTML = html;
+            b.onclick = cb;
+            return b;
+        }
+
+        function initSwipers() {
+            if (categorySwiper || stepsSwiper) return;
+
+            if (typeof window.Swiper !== 'function') {
+                document.querySelectorAll('.wcp-slider__nav').forEach(button => {
+                    button.style.display = 'none';
+                });
+                return;
+            }
+
+            document.querySelectorAll('.wcp-slider__nav').forEach(button => {
+                button.style.display = '';
+            });
+
+            categorySwiper = new window.Swiper('#categorySlider', {
+                watchOverflow: true,
+                speed: 500,
+                spaceBetween: 12,
+                slidesPerView: 'auto',
+                navigation: {
+                    prevEl: '.wcp-categories-prev',
+                    nextEl: '.wcp-categories-next'
+                },
+                breakpoints: {
+                    921: {
+                        slidesPerView: 3,
+                        allowTouchMove: false
+                    }
+                }
+            });
+
+            stepsSwiper = new window.Swiper('#stepTabs', {
+                watchOverflow: true,
+                speed: 500,
+                slidesPerView: 'auto',
+                navigation: {
+                    prevEl: '.wcp-steps-prev',
+                    nextEl: '.wcp-steps-next'
+                },
+                spaceBetween: 8,
+                breakpoints: {
+                    921: {
+                        spaceBetween: 20,
+
+                        slidesPerView: 4,
+                        allowTouchMove: false
+                    }
+                }
+            });
+
+            updateTabs(currentStep);
+        }
+
+        // ── QTY ───────────────────────────────────────────────────
+        function initSizeInputs() {
+            ['width', 'height'].forEach(inputId => {
+                const input = document.getElementById(inputId);
+                if (!input) return;
+
+                input.addEventListener('input', () => {
+                    input.value = sanitizeSizeValue(input.value);
+                    toggleSizeError(input, !isValidSizeValue(input.value));
+                });
+
+                input.addEventListener('blur', () => {
+                    if (!input.value) {
+                        toggleSizeError(input, true);
+                        return;
+                    }
+
+                    if (!isValidSizeValue(input.value)) {
+                        input.value = String(minSize);
+                    }
+
+                    toggleSizeError(input, false);
+                });
+            });
+        }
+
+        function sanitizeSizeValue(value) {
+            return value.replace(/\D/g, '').slice(0, 5);
+        }
+
+        function isValidSizeValue(value) {
+            const numericValue = Number(value);
+            return Number.isInteger(numericValue) && numericValue >= minSize;
+        }
+
+        function toggleSizeError(input, isInvalid) {
+            const field = input.closest('.wcp-field');
+            if (!field) return;
+            field.classList.toggle('wcp-field--invalid', isInvalid);
+        }
+
+        function validateSizeStep() {
+            const widthInput = document.getElementById('width');
+            const heightInput = document.getElementById('height');
+            const inputs = [widthInput, heightInput];
+
+            let isStepValid = true;
+
+            inputs.forEach(input => {
+                input.value = sanitizeSizeValue(input.value);
+                const isValid = isValidSizeValue(input.value);
+                toggleSizeError(input, !isValid);
+                if (!isValid) isStepValid = false;
+            });
+
+            if (!isStepValid) {
+                const firstInvalid = inputs.find(input => !isValidSizeValue(input.value));
+                if (firstInvalid) firstInvalid.focus();
+            }
+
+            return isStepValid;
+        }
+
+        function initPricing() {
+            Object.keys(pricing.services).forEach(serviceId => {
+                const checkbox = document.getElementById(serviceId);
+                if (!checkbox) return;
+                checkbox.addEventListener('change', updatePricing);
+            });
+
+            updatePricing();
+        }
+
+        function updatePricing() {
+            const servicesTotal = Object.entries(pricing.services).reduce((sum, [serviceId, servicePrice]) => {
+                const checkbox = document.getElementById(serviceId);
+                return checkbox && checkbox.checked ? sum + servicePrice : sum;
+            }, 0);
+
+            const total = pricing.product + servicesTotal;
+            const totalOld = pricing.productOld + servicesTotal;
+
+            document.getElementById('servicesPrice').textContent = formatPrice(servicesTotal);
+            document.getElementById('productPrice').textContent = formatPrice(pricing.product);
+            document.getElementById('totalOldPrice').textContent = formatPrice(totalOld);
+            document.getElementById('totalPrice').innerHTML = formatPriceNumber(total) + ' <span>₽</span>';
+        }
+
+        function formatPrice(value) {
+            return formatPriceNumber(value) + ' ₽';
+        }
+
+        function formatPriceNumber(value) {
+            return new Intl.NumberFormat('ru-RU').format(value);
+        }
+
+        function changeQty(delta) {
+            qty = Math.max(0, qty + delta);
+            document.getElementById('qtyVal').textContent = qty;
+        }
+
+        // ── OPTION SELECT ─────────────────────────────────────────
+        function selectOption(el, group, price) {
+            const parent = el.parentElement;
+            parent.querySelectorAll('.wcp-option').forEach(o => o.classList.remove('wcp-option--selected'));
+            el.classList.add('wcp-option--selected');
+        }
+
+        // ── CATEGORY TABS ─────────────────────────────────────────
+        function selectCategory(el) {
+            document.querySelectorAll('.wcp-category').forEach(c => c.classList.remove('wcp-category--active'));
+            el.classList.add('wcp-category--active');
+            if (categorySwiper) {
+                const categorySlides = Array.from(document.querySelectorAll('#categorySlider .wcp-category'));
+                const activeIndex = categorySlides.indexOf(el);
+                if (activeIndex >= 0) {
+                    categorySwiper.slideTo(activeIndex);
+                }
+            }
+            goToStep(1);
+        }
+    </script>
+</body>
+
+</html>
